@@ -1,6 +1,5 @@
 #include "gauss.h"
 #include <math.h>
-#include <stddef.h>
 
 /**
  * Zwraca 0 - eliminacja zakonczona sukcesem
@@ -14,8 +13,28 @@ int eliminate(Matrix* mat, Matrix* b) {
     int n = mat->r;
 
     for (int k = 0; k < n - 1; k++) {
-        if (fabs(mat->data[k][k]) < 1e-12) {
+        int pivot = k;
+        double max_val = fabs(mat->data[k][k]);
+        for (int i = k + 1; i < n; i++) {
+            double val = fabs(mat->data[i][k]);
+            if (val > max_val) {
+                max_val = val;
+                pivot = i;
+            }
+        }
+
+        if (max_val < 1e-12) {
             return 1;
+        }
+
+        if (pivot != k) {
+            double* tmp_row = mat->data[k];
+            mat->data[k] = mat->data[pivot];
+            mat->data[pivot] = tmp_row;
+
+            double tmp_b = b->data[k][0];
+            b->data[k][0] = b->data[pivot][0];
+            b->data[pivot][0] = tmp_b;
         }
 
         for (int i = k + 1; i < n; i++) {
@@ -35,4 +54,3 @@ int eliminate(Matrix* mat, Matrix* b) {
 
     return 0;
 }
-
