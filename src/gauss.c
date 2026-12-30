@@ -1,5 +1,6 @@
 #include "gauss.h"
 #include <math.h>
+#include <stddef.h>
 
 /**
  * Zwraca 0 - eliminacja zakonczona sukcesem
