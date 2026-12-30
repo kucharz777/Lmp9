@@ -1,6 +1,5 @@
 #include "gauss.h"
 #include <math.h>
-#include <stddef.h>
 
 /**
  * Zwraca 0 - eliminacja zakonczona sukcesem
@@ -14,28 +13,27 @@ int eliminate(Matrix* mat, Matrix* b) {
     int n = mat->r;
 
     for (int k = 0; k < n - 1; k++) {
-        double max = mat->data[k][k];
-        int max_row = k;
-        for (int p = k + 1; p < n; p++) {
-            if( fabs(max) < fabs(mat->data[p][k]) ) { 
-                max = mat->data[p][k];
-                max_row = p;
+        int pivot = k;
+        double max_val = fabs(mat->data[k][k]);
+        for (int i = k + 1; i < n; i++) {
+            double val = fabs(mat->data[i][k]);
+            if (val > max_val) {
+                max_val = val;
+                pivot = i;
             }
         }
-        if ( fabs(max) < 1e-12 ) {
+        if (max_val < 1e-12) {
             return 1;
         }
+        if (pivot != k) {
+            double* tmp_row = mat->data[k];
+            mat->data[k] = mat->data[pivot];
+            mat->data[pivot] = tmp_row;
 
-        double *tmp = mat->data[k];
-        mat->data[k] = mat->data[max_row];
-        mat->data[max_row] = tmp;
-
-        double *tmp_b = b->data[k];
-        b->data[k] = b->data[max_row];
-        b->data[max_row] = tmp_b;
-
-                
-
+            double tmp_b = b->data[k][0];
+            b->data[k][0] = b->data[pivot][0];
+            b->data[pivot][0] = tmp_b;
+        }
         for (int i = k + 1; i < n; i++) {
             double factor = mat->data[i][k] / mat->data[k][k];
             mat->data[i][k] = 0.0;
@@ -53,4 +51,3 @@ int eliminate(Matrix* mat, Matrix* b) {
 
     return 0;
 }
-
