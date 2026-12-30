@@ -14,9 +14,27 @@ int eliminate(Matrix* mat, Matrix* b) {
     int n = mat->r;
 
     for (int k = 0; k < n - 1; k++) {
-        if (fabs(mat->data[k][k]) < 1e-12) {
+        double max = mat->data[k][k];
+        int max_row = k;
+        for (int p = k + 1; p < n; p++) {
+            if( fabs(max) < fabs(mat->data[p][k]) ) { 
+                max = mat->data[p][k];
+                max_row = p;
+            }
+        }
+        if ( fabs(max) < 1e-12 ) {
             return 1;
         }
+
+        double *tmp = mat->data[k];
+        mat->data[k] = mat->data[max_row];
+        mat->data[max_row] = tmp;
+
+        double *tmp_b = b->data[k];
+        b->data[k] = b->data[max_row];
+        b->data[max_row] = tmp_b;
+
+                
 
         for (int i = k + 1; i < n; i++) {
             double factor = mat->data[i][k] / mat->data[k][k];
